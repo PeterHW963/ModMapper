@@ -1,35 +1,22 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { Footer } from "./components/layout/Footer";
+import { TopBar } from "./components/layout/TopBar";
+import { UniversityDirectory } from "./features/universities/UniversityDirectory";
+import { FilterPanel } from "./components/layout/FilterPanel";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [universityId, setUniversityId] = useState("");
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="flex min-h-screen w-full flex-col bg-surface">
+      <TopBar />
+      <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_15rem]">
+        <main className="min-w-0 px-4 py-3">
+          <UniversityDirectory />
+        </main>
+        <FilterPanel />
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+      <Footer />
+    </div>
+  );
 }
-
-export default App

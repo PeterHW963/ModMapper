@@ -8,6 +8,7 @@ import (
 	"modmapper/server/internal/modules"
 	"modmapper/server/internal/platform/config"
 	"modmapper/server/internal/platform/database"
+	"modmapper/server/internal/platform/httpmiddleware"
 	"modmapper/server/internal/universities"
 	"net"
 	"net/http"
@@ -83,7 +84,7 @@ func run() error {
 
 	server := &http.Server{
 		Addr:              net.JoinHostPort("127.0.0.1", cfg.Port),
-		Handler:           mux,
+		Handler:           httpmiddleware.CORS(cfg.FrontendOrigin, mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,

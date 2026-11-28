@@ -11,8 +11,9 @@ import (
 )
 
 type Config struct {
-	Port        string
-	DatabaseURL string
+	Port           string
+	DatabaseURL    string
+	FrontendOrigin string
 }
 
 func Load(envFile string) (Config, error) {
@@ -34,6 +35,7 @@ func Load(envFile string) (Config, error) {
 		"POSTGRES_USER",
 		"POSTGRES_PASSWORD",
 		"POSTGRES_SSLMODE",
+		"FRONTEND_ORIGIN",
 	}
 
 	for _, key := range required {
@@ -69,8 +71,9 @@ func Load(envFile string) (Config, error) {
 	dbURL.RawQuery = query.Encode()
 
 	return Config{
-		Port:        values["PORT"],
-		DatabaseURL: dbURL.String(),
+		Port:           values["PORT"],
+		DatabaseURL:    dbURL.String(),
+		FrontendOrigin: values["FRONTEND_ORIGIN"],
 	}, nil
 }
 
