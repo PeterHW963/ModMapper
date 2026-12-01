@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRequest } from "../../lib/useRequest";
 import { loadUniversityOptions } from "./api";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search } from "lucide-react";
 import { Pagination } from "../../components/ui/Pagination";
 
 const PAGESIZE = 50;
