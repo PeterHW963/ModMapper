@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
+	"modmapper/server/internal/mappings"
 	"modmapper/server/internal/modules"
 	"modmapper/server/internal/platform/config"
 	"modmapper/server/internal/platform/database"
@@ -54,8 +55,13 @@ func run() error {
 	moduleService := modules.NewService(moduleRepository, universityRepository)
 	moduleHandler := modules.NewHandler(moduleService)
 
+	mappingRepository := mappings.NewRepository(pool)
+	mappingService := mappings.NewService(mappingRepository, universityRepository)
+	mappingHandler := mappings.NewHandler(mappingService)
+
 	universityHandler.RegisterRoutes(mux)
 	moduleHandler.RegisterRoutes(mux)
+	mappingHandler.RegisterRoutes(mux)
 
 	// health check to see if http server is running
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
