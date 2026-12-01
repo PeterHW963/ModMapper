@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRequest } from "../../lib/useRequest";
 import { loadUniversityOptions } from "./api";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Pagination } from "../../components/ui/Pagination";
 
 const PAGESIZE = 50;
 
@@ -68,31 +69,7 @@ export function UniversityDirectory() {
           </p>
         ))}
 
-      {pageCount > 1 && (
-        <nav className="mt-4 flex items-center gap-4">
-          <button
-            type="button"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-            className="inline-flex items-center gap-1 text-accent disabled:opacity-50"
-          >
-            <ChevronLeft className="size-4 translate-y-[0.8px]" />
-            <span>Prev</span>
-          </button>
-          <span>
-            Page {page} of {pageCount}
-          </span>
-          <button
-            type="button"
-            disabled={page === pageCount}
-            onClick={() => setPage(page + 1)}
-            className="inline-flex items-center gap-1 text-accent disabled:opacity-50"
-          >
-            <span>Next</span>
-            <ChevronRight className="size-4 translate-y-[0.8px]" />
-          </button>
-        </nav>
-      )}
+      <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
     </section>
   );
 }
