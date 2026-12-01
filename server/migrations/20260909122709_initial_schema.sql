@@ -41,7 +41,7 @@ CREATE TABLE modules (
     title TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (university_id, code)
+    UNIQUE (university_id, code, title)
 );
 
 CREATE TABLE submissions (

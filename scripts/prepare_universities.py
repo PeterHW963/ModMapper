@@ -16,6 +16,7 @@ TO_REMOVE = {
 
 # Insert these names exactly as written, including the acronyms.
 MANUAL_UNIVERSITIES = {
+    ("National University of Singapore (NUS)", "Singapore"),
     ("Nanyang Technological University (NTU)", "Singapore"),
     ("Singapore Management University (SMU)", "Singapore"),
     ("Singapore University of Social Sciences (SUSS)", "Singapore"),

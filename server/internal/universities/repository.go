@@ -22,11 +22,12 @@ func (r *Repository) List(
 	query := `
 		SELECT id::text, name, country
 		FROM universities
+		WHERE (name, country) <> ($3, $4)
 		ORDER BY name, id
 		LIMIT $1 OFFSET $2
 	`
 
-	rows, err := r.pool.Query(ctx, query, limit, offset)
+	rows, err := r.pool.Query(ctx, query, limit, offset, "National University of Singapore (NUS)", "Singapore")
 	if err != nil {
 		return nil, fmt.Errorf("failed to query universities: %w", err)
 	}
