@@ -3,6 +3,7 @@ import { useRequest } from "../../lib/useRequest";
 import { loadUniversityOptions } from "./api";
 import { Search } from "lucide-react";
 import { Pagination } from "../../components/ui/Pagination";
+import { Link } from "react-router";
 
 const PAGESIZE = 50;
 
@@ -49,13 +50,13 @@ export function UniversityDirectory() {
           <ul>
             {visibleUniversities.map(({ id, name, country }) => (
               <li key={id} className="mb-2">
-                <a
-                  href="#"
-                  onClick={(e) => e.preventDefault()}
+                <Link
+                  to={`/universities/${encodeURIComponent(id)}`}
                   className="text-primary underline"
                 >
                   {name}
-                </a>
+                </Link>
+
                 <span className="text-sm text-muted">, {country}</span>
                 <p className="text-sm">Mappings listed: 0</p>
               </li>

@@ -2,6 +2,7 @@ import { Footer } from "./components/layout/Footer";
 import { TopBar } from "./components/layout/TopBar";
 import { UniversityDirectory } from "./features/universities/UniversityDirectory";
 import { FilterPanel } from "./components/layout/FilterPanel";
+import { Route, Routes } from "react-router";
 
 export default function App() {
   return (
@@ -9,7 +10,18 @@ export default function App() {
       <TopBar />
       <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_15rem]">
         <main className="min-w-0 px-6 py-4">
-          <UniversityDirectory />
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <div className="px-6 py-4">
+                  <UniversityDirectory />
+                </div>
+              }
+            />
+            <Route path="/universities/:id" element={} />
+            <Route path="*" element={<p className="p-6">Page not found.</p>} />
+          </Routes>
         </main>
         <FilterPanel />
       </div>
