@@ -1,6 +1,7 @@
 import { Footer } from "./components/layout/Footer";
 import { TopBar } from "./components/layout/TopBar";
 import { UniversityDirectory } from "./features/universities/UniversityDirectory";
+import { UniversityMappings } from "./features/mappings/UniversityMappings";
 import { FilterPanel } from "./components/layout/FilterPanel";
 import { Route, Routes } from "react-router";
 
@@ -19,7 +20,7 @@ export default function App() {
                 </div>
               }
             />
-            <Route path="/universities/:id" element={} />
+            <Route path="/universities/:id" element={<UniversityMappings />} />
             <Route path="*" element={<p className="p-6">Page not found.</p>} />
           </Routes>
         </main>
