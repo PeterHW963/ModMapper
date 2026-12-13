@@ -60,6 +60,8 @@ The output is `data/generated/university-refined.csv` with `name,country` column
 
 ## 5. Import the prepared CSV
 
+Ensure that you have applied the DB migration schema before doing this, otherwise you are inserting into an empty DB.
+
 From `<root>\server`:
 
 ```powershell
