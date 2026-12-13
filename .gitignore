@@ -4,6 +4,7 @@
 .vscode
 
 .env
+/server/.air-tmp/
 data/generated
 data/raw
 

@@ -1,0 +1,15 @@
+root = "."
+tmp_dir = ".air-tmp"
+
+[build]
+cmd = "go build -o ./.air-tmp/modmapper-api ./cmd/api"
+entrypoint = ["./.air-tmp/modmapper-api"]
+include_ext = ["go"]
+exclude_dir = [".air-tmp"]
+
+[build.windows]
+cmd = "go build -o ./.air-tmp/modmapper-api.exe ./cmd/api"
+entrypoint = ['.\.air-tmp\modmapper-api.exe']
+
+[misc]
+clean_on_exit = true
