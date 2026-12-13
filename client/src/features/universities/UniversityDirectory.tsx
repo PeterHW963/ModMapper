@@ -43,7 +43,7 @@ export function UniversityDirectory() {
       {request.status === "success" &&
         (matches.length > 0 ? (
           <ul>
-            {visibleUniversities.map(({ id, name, country }) => (
+            {visibleUniversities.map(({ id, name, country, mappingCount }) => (
               <li key={id} className="mb-2">
                 <Link
                   to={`/universities/${encodeURIComponent(id)}`}
@@ -53,7 +53,7 @@ export function UniversityDirectory() {
                 </Link>
 
                 <span className="text-sm text-muted">, {country}</span>
-                <p className="text-sm">Mappings listed: 0</p>
+                <p className="text-sm">Mappings listed: {mappingCount}</p>
               </li>
             ))}
           </ul>

@@ -12,3 +12,8 @@ type University struct {
 	Name    string `json:"name"`
 	Country string `json:"country"`
 }
+
+type DirectoryUniversity struct {
+	University
+	MappingCount int64 `json:"mappingCount"`
+}

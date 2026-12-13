@@ -7,10 +7,10 @@ import { Route, Routes } from "react-router";
 
 export default function App() {
   return (
-    <div className="flex min-h-screen w-full flex-col bg-surface">
+    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-surface">
       <TopBar />
-      <div className="grid flex-1 md:grid-cols-[minmax(0,1fr)_minmax(15rem,20%)]">
-        <main className="min-w-0 px-6 py-4">
+      <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(15rem,20%)] md:grid-rows-[minmax(0,1fr)]">
+        <main className="min-w-0 overflow-y-auto px-6 py-4">
           <Routes>
             <Route
               path="/"

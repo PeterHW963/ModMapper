@@ -25,29 +25,48 @@ func NewRepository(pool *pgxpool.Pool) *Repository {
 func (r *Repository) List(
 	ctx context.Context,
 	limit, offset int,
-) ([]University, error) {
+) ([]DirectoryUniversity, error) {
+	homeID, err := r.DefaultHomeID(ctx)
+	if err != nil {
+		return nil, err
+	}
 	query := `
-		SELECT id::text, name, country
-		FROM universities
-		WHERE (name, country) <> ($3, $4)
-		ORDER BY name, id
-		LIMIT $1 OFFSET $2
+		WITH directory_page AS (
+			SELECT id, name, country
+			FROM universities
+			WHERE id <> $3
+			ORDER BY name, id
+			LIMIT $1 OFFSET $2
+		),
+		mapping_counts AS (
+			SELECT partner_mods.university_id, COUNT(*) AS mapping_count
+			FROM directory_page AS dp
+			JOIN modules AS partner_mods ON partner_mods.university_id = dp.id
+			JOIN mappings AS m ON m.partner_module_id = partner_mods.id
+			JOIN modules AS home_mods ON home_mods.id = m.home_module_id
+			WHERE home_mods.university_id = $3
+			GROUP BY partner_mods.university_id)
+		SELECT dp.id::text, dp.name, dp.country, COALESCE(mc.mapping_count, 0)
+		FROM directory_page AS dp
+		LEFT JOIN mapping_counts AS mc ON mc.university_id = dp.id
+		ORDER BY dp.name, dp.id
 	`
 
-	rows, err := r.pool.Query(ctx, query, limit, offset, defaultHomeName, defaultHomeCountry)
+	rows, err := r.pool.Query(ctx, query, limit, offset, homeID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query universities: %w", err)
 	}
 	defer rows.Close()
 
-	universities := make([]University, 0, limit)
+	universities := make([]DirectoryUniversity, 0, limit)
 
 	for rows.Next() {
-		var university University
+		var university DirectoryUniversity
 		err := rows.Scan(
 			&university.ID,
 			&university.Name,
 			&university.Country,
+			&university.MappingCount,
 		)
 
 		if err != nil {

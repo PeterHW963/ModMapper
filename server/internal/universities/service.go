@@ -15,7 +15,7 @@ func NewService(repository *Repository) *Service {
 func (s *Service) List(
 	ctx context.Context,
 	limit, offset int,
-) ([]University, error) {
+) ([]DirectoryUniversity, error) {
 	if limit < 1 || limit > 100 || offset < 0 {
 		return nil, ErrInvalidPagination
 	}
