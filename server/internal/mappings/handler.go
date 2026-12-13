@@ -43,7 +43,13 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
 
-	page, err := h.service.List(ctx, r.PathValue("id"), limit, offset)
+	page, err := h.service.List(
+		ctx,
+		r.PathValue("id"),
+		r.URL.Query().Get("q"),
+		limit,
+		offset,
+	)
 	if err == nil {
 		httpresponse.WriteJSON(w, http.StatusOK, page)
 		return

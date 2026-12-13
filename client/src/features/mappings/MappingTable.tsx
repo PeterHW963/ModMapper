@@ -7,6 +7,7 @@ const columns = [
   "NUS module name",
   "Partner module code",
   "Partner module name",
+  "Status",
 ];
 
 function getPartnerLink(value: string | null): string | null {
@@ -85,6 +86,11 @@ export function MappingTable({ mappings }: MappingsTableProps) {
                     {mapping.partnerModuleCode}
                   </td>
                   <td className="px-4 py-3">{mapping.partnerModuleTitle}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-medium">
+                    <span className={approved ? "text-success" : "text-danger"}>
+                      {approved ? "Approved" : "Rejected"}
+                    </span>
+                  </td>
                 </tr>
 
                 {expanded && (

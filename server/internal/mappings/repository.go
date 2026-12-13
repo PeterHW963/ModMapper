@@ -19,13 +19,21 @@ func NewRepository(pool *pgxpool.Pool) *Repository {
 func (r *Repository) List(
 	ctx context.Context,
 	homeUniversityID, partnerUniversityID string,
+	search string,
 	limit, offset int,
 ) ([]Mapping, int64, error) {
 	const scope = `
 		FROM mappings AS m
 		JOIN modules AS home ON home.id = m.home_module_id
 		JOIN modules AS partner ON partner.id = m.partner_module_id
-		WHERE home.university_id = $1 AND partner.university_id = $2
+		WHERE home.university_id = $1 AND partner.university_id = $2 
+		AND (
+			$3::text = ''
+			OR strpos(lower(home.code), lower($3::text)) > 0
+			OR strpos(lower(home.title), lower($3::text)) > 0
+			OR strpos(lower(partner.code), lower($3::text)) > 0
+			OR strpos(lower(partner.title), lower($3::text)) > 0
+		)
 	`
 
 	const pageQuery = `
@@ -36,7 +44,7 @@ func (r *Repository) List(
 			m.partner_module_desc, m.partner_module_link
 	` + scope + `
 		ORDER BY m.academic_year DESC, m.semester DESC, m.id ASC
-		LIMIT $3 OFFSET $4
+		LIMIT $4 OFFSET $5
 	`
 
 	// note postgres repeatableread prevents phantom reads
@@ -50,14 +58,14 @@ func (r *Repository) List(
 
 	var total int64
 	err = tx.QueryRow(ctx, `SELECT COUNT(*) `+scope,
-		homeUniversityID, partnerUniversityID,
+		homeUniversityID, partnerUniversityID, search,
 	).Scan(&total)
 	if err != nil {
 		return nil, 0, fmt.Errorf("count mappings: %w", err)
 	}
 
 	rows, err := tx.Query(ctx, pageQuery,
-		homeUniversityID, partnerUniversityID, limit, offset)
+		homeUniversityID, partnerUniversityID, search, limit, offset)
 	if err != nil {
 		return nil, 0, fmt.Errorf("query mappings: %w", err)
 	}

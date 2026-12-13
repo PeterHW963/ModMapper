@@ -3,6 +3,7 @@ package mappings
 import (
 	"context"
 	"modmapper/server/internal/universities"
+	"strings"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
@@ -25,6 +26,7 @@ func NewService(
 func (s *Service) List(
 	ctx context.Context,
 	universityID string,
+	search string,
 	limit, offset int,
 ) (Page, error) {
 	var id pgtype.UUID
@@ -47,7 +49,7 @@ func (s *Service) List(
 		return Page{}, ErrHomeUniversity
 	}
 
-	items, total, err := s.repository.List(ctx, homeID, partner.ID, limit, offset)
+	items, total, err := s.repository.List(ctx, homeID, partner.ID, strings.TrimSpace(search), limit, offset)
 	if err != nil {
 		return Page{}, err
 	}

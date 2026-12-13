@@ -1,10 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import { listMappings } from "./api";
 import { useRequest } from "../../lib/useRequest";
 import { ArrowLeft, FileSearch } from "lucide-react";
 import { MappingTable } from "./MappingTable";
 import { Pagination } from "../../components/ui/Pagination";
+import { SearchInput } from "../../components/ui/SearchInput";
 
 const PAGE_SIZE = 50;
 
@@ -15,13 +16,31 @@ export function UniversityMappings() {
 }
 
 function MappingPage({ universityId }: { universityId: string }) {
-  const [page, setPage] = useState(1);
+  // separate searchInput (what user sees) and search (to send to API)
+  const [searchInput, setSearchInput] = useState("");
+  const [{ search, page }, setQuery] = useState({ search: "", page: 1 });
   const offset = (page - 1) * PAGE_SIZE;
+
+  useEffect(() => {
+    // debounce 300ms before sending to API
+    const nextSearch = searchInput.trim();
+    if (nextSearch === search) return;
+
+    const timer = window.setTimeout(() => {
+      setQuery({ search: nextSearch, page: 1 });
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [searchInput, search]);
+
+  function changePage(nextPage: number) {
+    setQuery((current) => ({ ...current, page: nextPage }));
+  }
 
   const load = useCallback(
     (signal: AbortSignal) =>
-      listMappings(universityId, signal, PAGE_SIZE, offset),
-    [universityId, offset],
+      listMappings(universityId, signal, PAGE_SIZE, offset, search),
+    [universityId, offset, search],
   );
   const request = useRequest(load);
   if (
@@ -40,6 +59,11 @@ function MappingPage({ universityId }: { universityId: string }) {
         <ArrowLeft className="size-4" />
         University directory
       </Link>
+      <SearchInput
+        value={searchInput}
+        placeholder="Search by module name or code"
+        onChange={setSearchInput}
+      />
 
       {request.status === "loading" && <p>Loading mappings…</p>}
 
@@ -53,29 +77,60 @@ function MappingPage({ universityId }: { universityId: string }) {
 
       {request.status === "success" && (
         <>
-          <header className="mb-6">
-            <h1 className="text-2xl font-semibold text-secondary">
-              {request.data.university.name}
-            </h1>
-            <p className="mt-1 text-sm text-muted">
-              {request.data.university.country}
-            </p>
+          <header className="mb-4 flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <h1 className="text-2xl font-semibold text-secondary">
+                {request.data.university.name},
+              </h1>
+              <span className="text-sm text-muted">
+                {request.data.university.country}
+              </span>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                disabled
+                className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Submit mapping
+              </button>
+            </div>
           </header>
 
           {request.data.total === 0 ? (
             <div className="flex min-h-72 flex-col items-center justify-center rounded-md border border-divider bg-surface px-6 py-12 text-center">
               <FileSearch className="mb-4 size-12 text-accent" />
-              <h2 className="font-semibold">No published mappings yet</h2>
-              <p className="mt-2 text-sm text-muted">
-                Published mappings for this university will appear here.
-              </p>
+
+              <h2 className="font-semibold">
+                {search
+                  ? "No mappings match your search"
+                  : "No published mappings yet"}
+              </h2>
+
+              {search ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    setQuery({ search: "", page: 1 });
+                  }}
+                  className="mt-1 text-sm text-accent underline"
+                >
+                  Clear search
+                </button>
+              ) : (
+                <p className="mt-2 text-sm text-muted">
+                  Published mappings for this university will appear here.
+                </p>
+              )}
             </div>
           ) : request.data.mappings.length === 0 ? (
             <div>
               <p>This page is empty.</p>
               <button
                 type="button"
-                onClick={() => setPage(1)}
+                onClick={() => changePage(1)}
                 className="mt-2 text-accent underline"
               >
                 Go to the first page
@@ -87,7 +142,7 @@ function MappingPage({ universityId }: { universityId: string }) {
               <Pagination
                 page={page}
                 pageCount={Math.ceil(request.data.total / request.data.limit)}
-                onPageChange={setPage}
+                onPageChange={changePage}
               />
             </>
           )}
