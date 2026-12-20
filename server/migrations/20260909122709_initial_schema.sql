@@ -23,7 +23,7 @@ CREATE TABLE users (
         CHECK (role IN ('user', 'admin')),
 
     is_email_verified BOOLEAN NOT NULL DEFAULT false,
-    password_hash TEXT NOT NULL,
+    password_hash TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
