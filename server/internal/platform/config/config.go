@@ -14,6 +14,7 @@ type Config struct {
 	Port           string
 	DatabaseURL    string
 	FrontendOrigin string
+	SecureCookies  bool
 }
 
 func Load(envFile string) (Config, error) {
@@ -52,6 +53,25 @@ func Load(envFile string) (Config, error) {
 		return Config{}, err
 	}
 
+	frontendURL, err := url.Parse(values["FRONTEND_ORIGIN"])
+	if err != nil {
+		return Config{}, errors.New("invalid FRONTEND_ORIGIN")
+	}
+
+	secureCookies := true
+
+	if frontendURL.Scheme == "http" {
+		host := frontendURL.Hostname()
+		ip := net.ParseIP(host)
+		if host != "localhost" && (ip == nil || !ip.IsLoopback()) {
+			return Config{}, errors.New("HTTP is only allowed for local development")
+		}
+
+		secureCookies = false
+	} else if frontendURL.Scheme != "https" {
+		return Config{}, errors.New("FRONTEND_ORIGIN must use HTTP or HTTPS")
+	}
+
 	// Build the URL safely, including special characters in credentials.
 	dbURL := url.URL{
 		Scheme: "postgres",
@@ -74,6 +94,7 @@ func Load(envFile string) (Config, error) {
 		Port:           values["PORT"],
 		DatabaseURL:    dbURL.String(),
 		FrontendOrigin: values["FRONTEND_ORIGIN"],
+		SecureCookies:  secureCookies,
 	}, nil
 }
 

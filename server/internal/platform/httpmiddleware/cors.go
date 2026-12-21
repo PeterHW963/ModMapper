@@ -9,6 +9,7 @@ func CORS(allowedOrigin string, next http.Handler) http.Handler {
 
 		if origin == allowedOrigin {
 			w.Header().Set("Access-Control-Allow-Origin", allowedOrigin)
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
 
 		if r.Method == http.MethodOptions {
